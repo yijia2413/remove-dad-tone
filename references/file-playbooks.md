@@ -1,105 +1,85 @@
-# File Playbooks / 文件处理说明
+# File Playbooks / 文件处理手册
 
-Default behavior: write a revised copy or a patch preview. Do not overwrite the original unless the user explicitly asks.
+先读 `format-invariants.md`。默认输出副本或 patch preview，不原地覆盖；语言和中英结构保持不变，除非用户明确要求翻译。
 
-Language behavior: preserve the source language. Chinese stays Chinese; English stays English; bilingual documents stay bilingual unless translation is requested.
+## 输出随模式变化
 
-## Plain Text And Markdown
+| 模式 | 文件动作 | 结构动作 |
+| --- | --- | --- |
+| `diagnose` | 不写文件 | 只报告位置、模式簇、误报边界和风险 |
+| `light` | 写副本或小 patch | 不移动结构节点，只处理少量文字 |
+| `standard` | 写副本 | 可调整现有文本节点里的段落、标题和列表表达，不移动节点 |
+| `deep` | 先给不可变项和变更计划 | 用户确认后才改章节、页面、DOM、形状或布局 |
 
-1. Read the whole file when reasonable; for long files, inspect headings first and rewrite one section at a time.
-2. Preserve code blocks, tables, links, frontmatter, citations, image references, and command snippets.
-3. Keep heading hierarchy valid. Do not turn every paragraph into bullets.
-4. For review-style tasks, produce:
-   - brief diagnosis
-   - revised text
-   - notes on facts preserved or uncertain claims
-5. For direct edit tasks, patch the file and summarize the major tone changes.
+## MD
 
-Checks:
+1. 识别 frontmatter、代码块、inline code、链接目标、图片、脚注、表格和引用。
+2. 只在自然语言区诊断和改写。可用 `<!-- remove-dad-tone:protect-start -->` / `protect-end` 标记不参与审计的示例区；表格逐格处理，不改变列数和对齐行。
+3. 保持标题层级和链接引用可解析；`deep` 才能重排章节。
+4. 比较 frontmatter 数据、链接目标、代码和引用，再运行 Markdown renderer 或项目现有检查。
 
-- No code block content changed unless requested.
-- Links and tables still render.
-- The first paragraph says something specific.
-- The ending is not a generic recap.
+失败分支：文档由生成器维护、混有模板表达式或表格解析不可靠时，只给 patch 建议。
 
-中文检查：标题是否像人写的判断，而不是“背景介绍/核心方案/总结展望”；第一段是否直接回答读者为什么要看。
+## TXT
 
-## PPTX
+1. 检查编码、BOM、CRLF/LF、固定宽度、分隔符和疑似机器可读行。
+2. 普通文本按段落处理；日志、配置、字幕、CSV-like 内容不自动重排。
+3. 保存副本后比较编码、换行和不可变事实。
 
-Use `python-pptx` when available. If it is unavailable, extract text via OOXML zip only for review, and ask before doing format-sensitive edits.
-
-Editing approach:
-
-1. Extract slide text and speaker notes if relevant.
-2. Diagnose slide by slide: one claim per slide, minimum necessary bullets, no document-length prose.
-3. Keep existing layout unless the user asks for redesign.
-4. Rewrite titles as claims, not labels.
-5. Cut bullets that repeat the title; move detail to notes or a companion doc when necessary.
-6. Save as a new file such as `original.remove-dad-tone.pptx`.
-
-Checks:
-
-- Slide titles still fit.
-- No text box gets obviously longer than before unless slide layout is also adjusted.
-- Numbers, names, and source notes are preserved.
-- The deck does not end with a hollow motivational summary.
-
-中文检查：每页只留一个判断，不要把讲稿塞进正文；“核心、关键、闭环、赋能”只有在带具体动作时才保留。
-
-## DOCX
-
-Use `python-docx` when available for paragraph-level edits. Preserve headings, lists, tables, footnotes, comments, tracked changes, and styles when possible.
-
-Editing approach:
-
-1. Extract paragraphs and tables separately.
-2. Rewrite paragraph text without changing style names.
-3. Keep numbered lists as numbered lists and bullets as bullets unless the structure is part of the tone problem.
-4. Save as a new file such as `original.remove-dad-tone.docx`.
-5. If tracked changes or comments are important and the available tools cannot preserve them, pause and explain the limitation.
-
-Checks:
-
-- Headings and list hierarchy remain intact.
-- Tables still contain the same rows, columns, numbers, and labels.
-- No factual additions are introduced.
-
-中文检查：不要把 Word 文档改成 PPT 式排比；保留段落里的因果、限定和例外。
+失败分支：无法判断文件协议或编码时，不写文件。
 
 ## HTML
 
-1. Preserve tags, anchors, image paths, code snippets, and data attributes.
-2. Rewrite visible copy only.
-3. Avoid changing layout CSS unless the user asks.
-4. For Reveal.js slide decks, treat each `<section>` as one slide and keep text short enough for the existing layout.
+1. 使用 DOM parser，排除 `script`、`style`、`code`、`pre`、SVG、MathML、属性和模板表达式。
+2. 只改可见文本节点，保留 ID、锚点、链接、ARIA、data 属性和节点顺序。
+3. Reveal.js 等演示文稿把每个 `<section>` 当一页，避免文字溢出。
+4. 保存后做 DOM/属性 diff，并在固定浏览器与 viewport 渲染检查。
 
-Checks:
+失败分支：parser 会重排或重写整个源文件、模板语法无法保护、交互依赖文字内容时，只诊断。
 
-- HTML remains parseable.
-- Script and style blocks are unchanged unless requested.
-- Slide or page hierarchy still makes sense.
+## DOCX
 
-中文检查：Reveal.js 或网页 PPT 的每个 `<section>` 要像一页幻灯片，不要因为去爹味而让文字溢出布局。
+1. 复制文件；清点 styles、sections、表格、页眉页脚、脚注、批注、修订、字段、链接、媒体和关系。
+2. 工具能保真时，只改目标 paragraph/run 的文字。不要把整段重建成默认样式。
+3. 编号、表格、字段和修订结构默认不动。需要改结构时先给变更计划。
+4. 保存后做 OOXML allowlist diff，重新打开并渲染检查分页、表格、脚注和图片。
 
-## Fact Preservation Checklist
+失败分支：`python-docx` 等工具无法保住批注、修订、字段或嵌入对象时，只诊断；不要静默丢弃。
 
-Before finalizing, compare:
+## PPTX
 
-- Numbers and percentages.
-- Dates.
-- Product, team, module, and person names.
-- Source attributions.
-- Technical terms and API/field names.
-- Decisions, caveats, constraints, and risk statements.
+1. 复制文件；清点页序、形状、主题、字体、演讲者备注、来源、媒体、图表、动画和关系。
+2. 一页围绕一个主要判断。先删重复和空壳，不为了短而删证据；放不下时优先拆页、增大画布或移入演讲者备注，需先获授权。
+3. 在现有形状内改文字时记录长度变化；不要自动缩到不可读字号。
+4. 保存后做 OOXML allowlist diff、重新打开、固定画布逐页渲染，并检查溢出、遮挡和截断。
 
-If a claim is unsupported, mark it as a gap instead of making it sound more certain.
+失败分支：无法可靠渲染、字体缺失、动画/图表/嵌入对象可能丢失时，只诊断或标记 `validation_incomplete`。
 
-## Output Shapes
+## XLSX
 
-Use the smallest useful output:
+1. 复制文件；清点 worksheets、公式、值类型、日期、名称、验证、批注、图表、宏、隐藏状态、合并、尺寸、冻结窗格和关系。
+2. 只编辑用户指定的字符串单元格。公式、数值、日期、空值和共享公式不转成文本。
+3. 单元格内容服从表头和相邻字段语境；不要把简短标签扩成长段。
+4. 保存后比较公式、类型、工作表顺序、隐藏状态、名称、验证、批注、尺寸和 OOXML 部件；重新打开并查看关键区域。
 
-- `diagnosis only`: when the user asks for review.
-- `rewrite snippet`: when the user provides a section.
-- `patch file`: when editing Markdown or text in place is explicitly acceptable.
-- `new revised copy`: when editing DOCX/PPTX or when preserving originals matters.
-- `before/after table`: when teaching or validating the style shift.
+失败分支：`.xlsm` 或含不受支持对象的工作簿只诊断；保存库不能保留对象时停止。
+
+## 共用内容检查
+
+改写前后逐项核对：
+
+- 数字、百分比、日期、名字、产品/模块名；
+- 引用、出处、链接、代码、命令、API/字段名、公式；
+- 结论、决定、责任、限定、例外、风险和未决项；
+- 论文方法、行业做法、原始卡点和必要细节；
+- 披露、署名、版权、安全与合规语言。
+
+如果一句话缺证据，保留不确定性或写 `[待补充]`，不要替作者猜。
+
+## 最小交付形态
+
+- 用户要评审：给简短诊断和代表性修改建议，不写文件。
+- 用户贴一段文字：直接给 revised text，必要时补一两条保真说明。
+- 用户让改 MD/TXT/HTML：给 patch 或副本，并报告实际检查。
+- 用户让改 DOCX/PPTX/XLSX：给副本、结构检查、视觉检查和残余风险。
+- 用户只要结果：不要附一篇“我是如何优化的”过程作文。

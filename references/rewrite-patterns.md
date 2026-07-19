@@ -1,150 +1,115 @@
 # Rewrite Patterns / 改写模式
 
-Use these patterns when editing Chinese, English, or bilingual documents. Do not apply them mechanically; preserve the writer's intent, language, and document job.
+下面的例子用于判断上下文，不是替换词典。每个模式都给出反例、可行改法和应保留的误报样例。改写只能使用原文已有的信息；例子里的具体值只属于例子。
 
-Language rule: keep Chinese as Chinese and English as English unless the user asks for translation. For bilingual documents, preserve the bilingual shape and polish each language in place.
+导航：1–3 处理训话、抽象和对比壳；4–6 处理开头、讲义腔和结构；7–10 处理内容保真、术语、收尾和聊天残留；最后按体裁路由。
 
-## Replace Lecture With Mechanism
+<!-- remove-dad-tone:protect-start -->
 
-| Weak / preachy | Better |
-| --- | --- |
-| 不要把规则只写在文档里。 | 关键规则要有可检查入口：先写到项目规则，再接 CI，阻断级规则进入发布前置检查。 |
-| 必须有人审核 AI 写的代码。 | 回滚成本高的变更设置人工 checkpoint；普通代码走同一套 lint、测试和 review。 |
-| 大家要重视质量。 | 质量问题反复出现时，把 review comment 升级成 CI 规则或回归用例。 |
-| 不能让 AI 乱改。 | 单次 Agent 任务限制在一个明确目标内，跨模块改动先冻结接口再拆任务。 |
-| Teams must stop making careless AI changes. | Agent-led changes are limited to one explicit goal; cross-module work starts with frozen interfaces and separate tasks. |
-| You should always add more context. | Add the context that changes the decision: interface contract, failing example, target reader, or acceptance test. |
+## 1. 训话改成条件和机制
 
-## Replace Abstraction With Object
-
-| Abstract phrase | Ask for | Example replacement |
+| 有问题 | 可以这样改 | 不要误改 |
 | --- | --- | --- |
-| 体系化建设 | Which shared asset? | 配置版本仓库、验证集、发布模板 |
-| 闭环 | What returns to where? | 评审结果绑定 trace_id 后进入问题台账 |
-| 赋能 | What task gets easier? | 评审人可以用模板创建灰度计划 |
-| 持续优化 | What metric triggers action? | 接口错误率高于基线时进入修复队列 |
-| 提升效率 | Which wait or handoff is removed? | 需求上下文由 `acp context` 自动拉取，减少人工转述 |
-| unlock productivity | Which workflow changes? | Pull request templates require the spec link, test command, and rollback note. |
-| build a robust system | Which failure does it handle? | Requests time out after 8 seconds and fall back to the previous model route. |
+| 接口出现不兼容变更时，大家必须高度重视：CI 要阻断合并，负责人要补迁移说明和回滚版本。 | 接口出现不兼容变更时，CI 阻断合并；负责人补齐迁移说明和回滚版本后再提交。 | 生产密钥不得写入日志。 |
+| 核心模块已有回归集，跨模块变更也有接口负责人评审。不要让 AI 随便改。 | 核心模块的改动先跑回归集；跨模块变更由接口负责人评审。 | 法规要求申请材料必须保留七年。 |
+| The failing case, interface contract, and acceptance check are available. You should always add more context. | Add the failing case, interface contract, and acceptance check. | Requests must time out after eight seconds. |
 
-## Make Principles Executable
+保留有权威和后果的强制语气。要改的是居高临下和无依据命令，不是“必须”这个词。
 
-Turn a principle into five parts:
+## 2. 抽象承诺落到原文已有对象
 
-1. Applicability: when this rule applies.
-2. Input: what information is needed.
-3. Action: what to change.
-4. Verification: how to check it.
-5. Fallback: what happens when it fails.
+| 有问题 | 可以这样改 | 不要误改 |
+| --- | --- | --- |
+| 通过体系化闭环，评审结果进入问题台账；同类缺陷再次出现时，把检查接入 CI。 | 评审结果进入问题台账；同类缺陷再次出现时，把检查接入 CI。 | 本文使用闭环控制调节系统输出。 |
+| 持续优化用户体验：每月复核放弃率最高的三个步骤，并记录改动前后的完成率。 | 每月复核放弃率最高的三个步骤，记录改动前后的完成率。 | 后续优化，完成率指标待确认。 |
+| We will leverage a robust framework: the review template requires an owner, test command, and rollback note. | The review template requires an owner, test command, and rollback note. | The API returns the `leverage_ratio` field unchanged. |
 
-Example:
+如果原文没有对象、负责人或阈值，只能指出缺口，不能为了具体而捏造一个。
 
-- Principle-only: "配置要版本化管理。"
-- Executable: "凡是影响线上行为的配置都必须有 `config_id`、`version`、`owner`、`validation_suite` 和 `rollback_version`。发布系统检查这些字段；缺失时只能进入草稿态，不能灰度。"
+## 3. 揭晓式对比改成直接判断
 
-English example:
+| 有问题 | 可以这样改 | 不要误改 |
+| --- | --- | --- |
+| 发布流程接不住高频配置变化。这不是工具问题，而是认知升级。 | 当前卡点是发布流程没有接住高频配置变化。 | 问题不在读取阶段，而在写入阶段：读取耗时 20 ms，写入耗时 900 ms。 |
+| 三次延迟都发生在审批交接。真正的问题不是效率，而是体系。 | 三次延迟都发生在审批交接。 | 方案 A 保留历史数据；方案 B 会清空历史数据。 |
+| The handoff adds two review days. This is not about speed; it is about transformation. | The handoff adds two review days. | The bug is not in parsing; the failing trace points to serialization. |
 
-- Principle-only: "Production configuration should be versioned."
-- Executable: "Any configuration that affects production behavior includes `config_id`, `version`, `owner`, `validation_suite`, and `rollback_version`. The release check blocks rollout when those fields are missing."
+保留两边都有事实、能帮助定位或决策的对比。
 
-## Improve Headings
+## 4. 开头先进入读者的问题
 
-AI-ish headings often overpromise. Make headings carry a claim.
+| 有问题 | 可以这样改 | 不要误改 |
+| --- | --- | --- |
+| 随着技术快速发展，本文将从多个维度展开分析。现在每次更换供应方都要改业务代码，发布风险随供应方数量增长。 | 每次更换供应方都要改业务代码，发布风险随供应方数量增长。 | 本章梳理 2018–2025 年的政策变化，以及各阶段的适用范围。 |
+| 为了更好地提升效率和质量，我们需要解决评审等待：平均两天里，有一天耗在重复补材料。 | 评审平均等待两天，其中一天耗在重复补材料。 | 本合同的目的，是约定数据处理范围和双方责任。 |
+| In today's rapidly evolving landscape, teams must transform because dependencies now change faster than the release process. | Dependencies now change faster than the release process can absorb. | The 2008 failure changed the policy used throughout this chapter. |
 
-| Template heading | Better heading |
-| --- | --- |
-| 背景介绍 | 为什么现在要改架构 |
-| 解决方案 | 先收外部依赖入口，再补门禁 |
-| 核心原则 | 高频配置变化放快车道，工程接口走慢车道 |
-| 总结 | 下一版先补操作卡和验收口径 |
-| 未来展望 | 仍需人工判断的三类边界 |
-| Background | Why the current architecture blocks frequent change |
-| Solution | Route external calls through one gateway first |
-| Key principles | Fast-changing configuration and stable engineering contracts move separately |
-| Conclusion | P0 ships only after gateway logs include route and config versions |
+## 5. 冒号讲义腔和名词堆改回正常句子
 
-## Fix Bullets
+| 有问题 | 可以这样改 | 不要误改 |
+| --- | --- | --- |
+| **核心认知：** 收口外部调用。**关键抓手：** 使用一个网关。**最终目标：** 把高风险规则接到发布检查。 | 先把外部调用收进一个网关，再把高风险规则接到发布检查。 | **警告：** 此操作会删除未保存的草稿。 |
+| 统一入口记录路由版本失败回退的端到端模型调用链智能化治理能力建设。 | 这次治理模型调用链：统一入口、记录路由版本、失败时回退。 | 系统使用端到端加密传输数据。 |
+| **Insight:** External calls are scattered. **Action:** Route them through one gateway and add a release check. | Route external calls through one gateway, then add a release check. | **Input:** UTF-8 JSON. **Output:** one signed archive. |
 
-Keep bullets when they support scanning. Convert bullets to prose when they are decorative.
+标签适合字段、告警、清单和固定模板。推理正文连续使用“粗体标签 + 冒号”时，通常应该还原为句子或表格。
 
-Bad signs:
+## 6. 列表、表格、段落和图各司其职
 
-- Every bullet starts with the same verb.
-- Bullets repeat the heading.
-- Bullets are slogans without examples.
-- More than seven bullets compete at the same level.
+| 有问题 | 可以这样改 | 不要误改 |
+| --- | --- | --- |
+| **上下文：** 补齐需求。<br>**接口：** 补齐约束。<br>**验收：** 补齐条件。三项一起进入评审模板。 | 提交评审前补齐需求、接口约束和验收条件，三项一起进入评审模板。 | - [ ] 运行测试<br>- [ ] 检查迁移脚本<br>- [ ] 演练回滚 |
+| 本轮有三大支柱：收外部调用入口、接发布检查、全面提升。 | 本轮做两件事：收外部调用入口，接发布检查。 | 任务只有草稿、审核、发布三种互斥状态。 |
+| 系统 A 调用系统 B。系统 B 调用系统 C。系统 B 失败时，系统 A 走回退路径。 | `系统 A → 系统 B → 系统 C`；系统 B 失败时，系统 A 走回退路径。 | 客户端只调用网关，一句话已经说清，不需要画图。 |
 
-Better bullet shape:
+图是信息结构，不是装饰。不能为了版面好看截断卡点或删掉异常路径。
 
-- Start with the object, not the slogan.
-- Add one concrete qualifier.
-- Keep parallelism only when it helps comparison.
+## 7. 保住作者判断和材料密度
 
-Example:
+| 有问题 | 可以这样改 | 不要误改 |
+| --- | --- | --- |
+| 方案仍有优化空间；具体来说，这个设计会让回滚失效。 | 这个设计会让回滚失效。 | 日志没有记录操作者，当前无法判断责任人。 |
+| 方法非常高效：先按来源采样，再用阈值过滤，最后人工校验；样本偏差仍可能影响结果。 | 方法分三步：按来源采样、按阈值过滤、人工校验。样本偏差仍可能影响结果。 | 本页只列三步方法；过滤阈值和完整推导保留在附件中。 |
+| 我凌晨两点亲测，构建已经完成。 | 构建已经完成。 | 我第一次运行时卡在授权页，刷新后才继续。 |
 
-- Before:
-  - 提升上下文质量
-  - 完善门禁体系
-  - 打通数据闭环
-- After:
-  - 上下文：需求、接口和业务术语进入同一份 Spec。
-  - 门禁：绕过模型网关、非兼容 DDL、无回滚方案直接阻断。
-  - 回流：人工修改先归因，再进入需求、接口或实现修复队列。
+自然不等于短。论文解析、行业方法、复盘和架构取舍的价值往往就在细节里。
 
-## Rewrite Openings
+## 8. 术语稳定，中英切换有理由
 
-Open with the reader's problem, not a broad thesis.
+| 有问题 | 可以这样改 | 不要误改 |
+| --- | --- | --- |
+| 模型网关（下文又称 AI 入口和智能中枢）负责路由、记录版本和处理失败。 | 模型网关负责路由、记录版本和处理失败。 | 模型网关负责路由；策略中心计算访问规则。 |
+| 面向非专业读者直接写 circuit breaker。 | 首次写“熔断器（circuit breaker）”，后文按读者习惯使用一个名称。 | API、类名、命令和引用中的英文保持原样。 |
+| 系统通过开放授权二点零（OAuth 2.0）登录。 | 系统通过 OAuth 2.0 登录。 | 请求头字段 `X-Retry-After` 保持英文，不改成中文。 |
 
-| Weak opening | Better opening |
-| --- | --- |
-| 随着技术的发展，企业需要构建现代化架构。 | 当前问题不是工具不够快，而是工程体系接不住高频变更。 |
-| 本文将从多个维度展开分析。 | 这份准则回答一个问题：变更越来越快时，工程怎么保持稳定。 |
-| 为了更好地提升效率和质量，我们需要…… | 如果每次换外部依赖都要改业务代码，能力变化越快，工程风险越高。 |
-| In today's rapidly evolving technology landscape, teams must transform how they build software. | Dependencies now change faster than most release processes. The architecture has to absorb that speed without forcing business services to change every week. |
-| This document explores several dimensions of modern engineering. | This guide answers one question: what has to stay stable when change keeps accelerating? |
+## 9. 收尾留下决定、影响或未决项
 
-## Rewrite Conclusions
+| 有问题 | 可以这样改 | 不要误改 |
+| --- | --- | --- |
+| 宏文件尚未通过保真验证。综上所述，未来可期，我们将持续优化。 | 宏文件尚未通过保真验证。 | 让我们从今天的演练开始，把这套应急流程真正用起来。 |
+| 以上就是整体方案。下一步先收外部调用入口，再补回滚演练。 | 下一步先收外部调用入口，再补回滚演练。 | 谢谢你补充失败日志，我会按这三个时间点继续排查。 |
+| Overall, this creates a comprehensive operating model where every rule has an owner, a check, and a rollback path. | The model is usable when every rule has an owner, a check, and a rollback path. | The intervention reduced median recovery time from 42 to 31 minutes. |
 
-Avoid generic endings. End with decision, next step, or risk.
+不要为了满足“结尾要有下一步”而新增原文没有的计划。没有下一步时，可以停在最后一个有效判断。
 
-| Weak conclusion | Better conclusion |
-| --- | --- |
-| 总之，我们要持续推进技术治理建设。 | P0 先做三件事：收外部依赖入口、补配置版本仓库、把高风险规则接进 CI。 |
-| 未来还需要不断完善。 | 仍未解决的是多环境灰度成本；这部分要进入发布系统能力，而不是继续压给业务侧。 |
-| 以上就是整体方案。 | 这套准则能落地的前提是：每条规则都有 owner、检查入口和失败回退。 |
-| In conclusion, teams should continue to improve engineering governance. | Next step: move direct external calls behind the gateway, then block new direct SDK imports in CI. |
-| Overall, this creates a comprehensive operating model. | The model only works if each rule has an owner, an automated check, and a rollback path. |
+## 10. 聊天残留和假个性
 
-## Preserve Useful Sharpness
+| 有问题 | 可以这样改 | 不要误改 |
+| --- | --- | --- |
+| 很高兴回答这个问题。配置文件位于项目根目录。希望以上内容对你有帮助。 | 配置文件位于项目根目录。 | 谢谢你补充复现步骤。我按新的时间线重新检查。 |
+| 咱就是说，现有测试只覆盖主流程，这方案贼稳，真的。 | 现有测试只覆盖主流程，稳定性还不能下结论。 | 我第一次运行时卡在授权页，刷新后才继续。 |
+| I tested this at 2 a.m., and it felt magical. The source only says the build completed. | The build completed. | In this fictional story, the pilot repairs the radio at 2 a.m. |
 
-Do not over-sanitize. Some direct statements should stay direct when backed by evidence.
+虚构文本可以新增细节，但要保持虚构体裁清晰，不能包装成作者的真实经历。
 
-Keep:
+<!-- remove-dad-tone:protect-end -->
 
-- Clear risk statements.
-- Concrete criticism of a system design.
-- Explicit tradeoffs.
-- Short "no" decisions.
+## 体裁路由
 
-Change:
-
-- Personal judgment.
-- Moralizing.
-- Unsupported certainty.
-- Inflated claims.
-
-## Chinese Phrase Watchlist
-
-These are not banned words. They are prompts to inspect whether a sentence is empty or preachy:
-
-`赋能`, `抓手`, `闭环`, `体系化`, `全链路`, `持续优化`, `显著提升`, `全面提升`, `最佳实践`, `打造`, `落地`, `沉淀`, `核心`, `关键`, `要重视`, `必须`, `应该`, `不要`, `不能`, `显然`, `只需要`, `说白了`, `总之`, `综上所述`.
-
-Keep them only when the sentence also contains a concrete object, action, threshold, owner, or example.
-
-## English Phrase Watchlist
-
-Inspect phrases like:
-
-`leverage`, `unlock`, `seamless`, `robust`, `comprehensive`, `streamline`, `best-in-class`, `game-changing`, `holistic`, `it is important to`, `in conclusion`, `overall`, `delve`, `tapestry`, `landscape`.
-
-Replace with concrete verbs and nouns.
+- 决策或方案：先卡点/决定，再讲依据、取舍、执行和验收。
+- 架构文档：问题、边界、接口、数据流、失败路径、验证。
+- 教程：目标、前置条件、步骤、可观察结果、故障处理。
+- 论文或研究说明：研究问题、方法、证据、限制；不要口语化到损失精度。
+- 邮件和论坛：先回应对方的具体问题，保留必要礼貌，不套报告大纲。
+- PPT：一页一个主要判断；证据和视觉围绕这个判断，细节可拆页或放进演讲者备注。
+- XLSX：单元格内容服从表头、公式和数据语境，不把整张表改成散文。

@@ -1,125 +1,76 @@
 # Style Rubric / 风格评分表
 
-Use this rubric to diagnose "dad tone" / 爹味 and generic AI writing / AI模板腔 in Chinese, English, or bilingual documents. Score each category from 0 to 3.
+这份表评估一次改写有没有变好，不判断作者身份。先过保真门禁，再看风格分；任何硬不变量失败，都不能被平均分抵消。
 
-默认语言策略：中文原文用中文改，英文原文用英文改，中英混合原文保留中英混合结构。不要因为本 skill 的说明是英文，就把中文文档改成英文。
+## 先过门禁
 
-| Score | Meaning |
+- 精确项：数字、日期、名字、引用、出处、链接目标、代码、命令、API 字段、公式、披露、版权文本没有变化。
+- 结构项：未获授权的标题层级、表格、页序、工作表、样式、关系和嵌入对象没有变化。
+- 语义项：结论、立场、责任、限制、风险、未知项和关键细节仍在。
+- 来源项：没有新增无来源的数字、经历、案例、观点或确定性。
+
+精确项用程序或逐项对照；语义项由人复核。不要把“文件能打开”当作格式保真通过。
+
+## 1–5 分锚点
+
+| 分数 | 含义 |
 | --- | --- |
-| 0 | Clean. No meaningful issue. |
-| 1 | Mild. A few phrases or local structure issues. |
-| 2 | Noticeable. Reader will feel the voice is generic, preachy, or machine-shaped. |
-| 3 | Severe. The writing reads like a template, lecture, or AI-generated management memo. |
+| 1 | 明显退化：丢信息、改立场、损坏结构，或仍充满训话和模板壳。 |
+| 2 | 主要问题没解决，局部变顺，但出现误伤、空洞或风格漂移。 |
+| 3 | 可用：主要问题下降，含义和结构基本保住，仍有几处机械表达。 |
+| 4 | 清楚自然：读者容易进入内容，判断、细节和格式都可靠。 |
+| 5 | 很贴合：同一份材料针对目标读者写成，克制、有取舍，没有人格表演、风格漂移或多改。 |
 
-中文理解：0 是干净，1 是局部有味，2 是读者会明显感觉模板化或被教育，3 是像 AI 生成的管理汇报或培训训话。
+## 六个维度
 
-## 1. Reader Fit
+| 维度 | 权重 | 低分信号 | 高分信号 |
+| --- | ---: | --- | --- |
+| 内容与判断保真 | 30 | 删 caveat、弱化责任、改数字、补假事实、把尖锐判断洗平 | 事实、推导、立场、未知项和材料密度都保留 |
+| 格式保真 | 20 | 未授权改结构；公式、批注、关系、样式或版式受损 | 硬不变量通过；授权范围和视觉结果都可核验 |
+| 爹味与模板味下降 | 20 | 仍在训话；套壳、抽象词、助手话术、口号和强凑结构密集 | 条件、动作和后果清楚；模板壳明显减少 |
+| 读者与体裁匹配 | 15 | 对抽象读者说话；所有体裁都套方案文档结构 | 开头尽快提供该体裁此时需要的信息；必要的历史、合同、论文或模板背景仍保留 |
+| 结构与可读性 | 10 | 冒号讲义腔、名词堆、装饰列表、排版符号互相抢注意力 | 段落、表格、列表和图各做适合的工作；术语稳定 |
+| 克制与误报控制 | 5 | 看见禁词就改；重写已经自然的句子；把严肃文本强行口语化 | 只改有证据的问题；合理强制语气、披露、引文和作者习惯保持原样 |
 
-High score signals:
+加权分计算：每个维度分数乘权重后求和，再除以 5。总分范围 20–100。报告原始维度分，不伪造小数精度。
 
-- The text speaks to an abstract audience instead of the actual reader.
-- It explains obvious ideas the reader already knows.
-- It uses slogans instead of decisions, tradeoffs, or operating details.
-- It does not answer "what should I do next?" in the reader's context.
+## 诊断时看什么
 
-Fix by naming the reader's actual situation, removing obvious setup, and moving practical consequences earlier.
+### 读者距离
 
-中文改法：先写读者处境和实际问题，不要先铺“时代背景”“重要意义”。把影响、决策和下一步提前。
+- 开头先讲时代、意义和“本文将”，读者的问题很晚才出现。
+- 解释读者已经知道的常识，却没有决策、影响或下一步。
+- 用“大家、我们、各位”泛化责任。
 
-## 2. Paternalistic Tone
+### 训诫与优越感
 
-High score signals:
+- 对人的能力、态度和认知做判断。
+- 命令没有适用条件、权威、风险或检查方式。
+- “说白了”“显然”“这很简单”替代论证。
 
-- Frequent scolding language: "不要", "必须", "应该", "不能", "务必", "显然", "只需要", "说白了" when used as a lecture.
-- Phrases that judge people rather than systems: "能力弱", "不懂", "没有意识", "低级错误".
-- Commands without rationale, risk, owner, or fallback.
-- "This is for your own good" energy.
+合理的强制语气不是问题：安全规则、法律义务、协议约束和生产门禁可以直接写“必须/不得”。
 
-Fix by turning commands into engineering constraints:
+### 模板壳
 
-- State the condition.
-- State the risk.
-- State the action.
-- State who checks it or what automates it.
+- “不是 A 而是 B”“真正的问题是”“更重要的是”连续揭晓。
+- 每节都长成背景、问题、方案、总结，或为了整齐强凑三点。
+- “赋能、闭环、体系化、持续优化”没有具体机制。
+- 结尾重复标题、升华意义或提出没有内容的展望。
 
-Example:
+### 表达密度
 
-- Before: "不要把人工修改直接当最终事实."
-- After: "人工修改先进入根因归属；只有标注为需求错误、接口约束缺失或实现缺陷的样本，才能进入对应修复流程。"
+- 粗体标签加冒号连续出现，像培训讲义。
+- 名词连续压缩，缺主语、动作和对象。
+- 箭头、括号、破折号、粗体同时使用，阅读路径不清。
+- 技术术语被轮换同义词，或陌生英文没有首次解释。
 
-English example:
+## 通过条件
 
-- Before: "You must not let teams call models directly."
-- After: "New model calls go through the capability gateway; CI flags direct SDK imports outside the gateway package."
+一次改写通过，需要同时满足：
 
-## 3. Generic AI Template Smell
-
-High score signals:
-
-- Symmetric section shapes that add no meaning: "背景/问题/方案/总结" repeated mechanically.
-- Overuse of "核心", "关键", "体系化", "闭环", "赋能", "抓手", "落地", "持续优化" without specifics.
-- Triplets everywhere: "效率、质量、体验", "规则、工具、流程".
-- Polished but hollow claims: "显著提升", "全面优化", "打造一套机制".
-- Ending paragraphs that restate the title without adding a decision.
-
-Fix by replacing abstractions with the concrete object: command, owner, threshold, file, metric, user action, failure mode, rollback path, or example.
-
-中文改法：把“体系、闭环、赋能、抓手”替换成能被检查的对象，比如命令、owner、阈值、字段、模板、CI job、回滚路径。
-
-## 4. Structure And Scanability
-
-High score signals:
-
-- Too many bullets with similar length and syntax.
-- Every section has the same shape, regardless of content.
-- The conclusion repeats earlier points instead of clarifying a decision.
-- Important caveats are buried after motivational framing.
-- Slide copy reads like a document, or document prose reads like slide bullets.
-
-Fix by choosing the right unit:
-
-- Decision memo: conclusion first, then reasons and tradeoffs.
-- Training material: concept, example, exercise/checklist.
-- Architecture guide: principle, applicability, contract, verification, failure mode.
-- Slide: one claim, one visual or evidence point, one implication.
-
-中文判断：PPT 每页只承载一个判断；方案文档不要把每节都写成“背景-问题-方案-总结”；汇报材料要让第一页就看出结论。
-
-## 5. Human Cadence
-
-High score signals:
-
-- Sentences have the same rhythm and length.
-- Transitional phrases sound generic: "与此同时", "值得注意的是", "综上所述", "总的来说".
-- The text refuses to use plain words where plain words are enough.
-- It sounds polished but not situated.
-
-Fix by mixing sentence length, using ordinary verbs, cutting throat-clearing, and keeping a few natural edges when they help credibility.
-
-中文改法：少用“随着、为了、同时、此外、综上”，多用直接句。保留必要的口语边缘，但不要变成随意聊天。
-
-## 6. Evidence And Specificity
-
-High score signals:
-
-- Claims lack numbers, examples, source, threshold, or observable behavior.
-- Recommendations have no owner, sequence, or verification.
-- The text says "可执行" but gives no command, artifact, checklist, or acceptance condition.
-
-Fix by adding the smallest useful proof:
-
-- A command or CI check.
-- A before/after example.
-- A field list or template.
-- A measurable threshold.
-- A failure fallback.
-
-## Pass Criteria
-
-A rewrite passes when:
-
-- The total score drops by at least 30%, or all severe categories are reduced.
-- No factual claim, number, source, or caveat is lost.
-- The first screen or first paragraph tells the reader why this matters.
-- The ending states a decision, next step, or remaining risk rather than a generic summary.
-- The result does not claim or imply AI-detector evasion.
+- 全部硬门禁通过；
+- 没有新增事实和立场；
+- 目标问题对应的维度比改写前提高，其他维度不退化；
+- 干净文本没有被为了“更像人”而重写；
+- 自动审计的模式簇下降只作辅助证据，不能替代人工比较；
+- Office、HTML 等格式完成结构和视觉复核；缺一项就标记 `validation_incomplete`。
